@@ -1,11 +1,12 @@
 <template>
 	<view>
-		<button @click="scanDevice()">scan3</button>
+		<button @click="scanDevice()">扫描蓝牙</button>
+		<button @click="stopBlueDiscover()">停止扫描</button>
 		<view v-for="(device,index) in devices" :key="device.deviceId">
-			<view>
-				<!-- <view>{{device.localName}}</view> -->
-				<view>{{device.localName}}</view>
-				<!-- <view style="position: absolute; top: 25%; right: 10rpx;">ccc</view> -->
+			<view style="position: relative; width: 100%; padding: 10rpx;">
+				<view>{{device.name}}</view>
+				<view>{{device.deviceId}}</view>
+				<view style="position: absolute; right: 30rpx; top:50%; margin-top: -20rpx;">{{device.RSSI}}</view>
 			</view>
 			<view style="width: 100%; height: 3rpx; background-color: black;"></view>
 		</view>
@@ -24,15 +25,10 @@
 		},
 		methods: {
 			scanDevice() {
-				let that = this;
-				uni.openBluetoothAdapter({
-					success: (res) => {
-						console.log("openBluetoothAdapter====>>" + res)
-						that.startBluetoothDevicesDiscovery();
-					},
-					fail: (error) => {
-						console.log(error)
-					}
+				this.$store.dispatch("startScanDevice").then(res => {
+					console.log(res)
+				}).catch(res => {
+					console.log(res)
 				});
 			},
 			startBluetoothDevicesDiscovery() {
@@ -57,14 +53,41 @@
 						if (!device.name && !device.localName) {
 							return;
 						};
-						console.log("onBluetoothDeviceFound====>>" + device.name)
+						console.log(device)
 						that.devices.push(device)
-						//ȥ��
 						let map = new Map();
 						that.devices.filter(device => !map.has(device.deviceId) && map.set(device.deviceId,
 							1));
 					});
 				})
+			},
+			stopBlueDiscover() {
+				uni.stopBluetoothDevicesDiscovery({
+					success: (res) => {
+						console.log(res)
+					}
+				})
+			},
+			onDevicesClickItem(device) {
+				console.log(device)
+				this.stopBlueDiscover();
+				uni.showLoading({
+					title: '正在连接...',
+					mask: false
+				})
+				uni.createBLEConnection({
+					deviceId: device.deviceId,
+					timeout: 5000,
+					success: (res) => {
+						console.log(res)
+					},
+					fail: (res) => {
+						console.log(res)
+					},
+					complete() {
+						uni.hideLoading();
+					}
+				});
 			}
 		}
 	}
