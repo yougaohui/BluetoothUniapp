@@ -116,20 +116,13 @@
 					title: '正在连接...',
 					mask: false
 				})
-				this.$store.dispatch("createBLEConnection",device)
-				// uni.createBLEConnection({
-				// 	deviceId: device.deviceId,
-				// 	timeout: 5000,
-				// 	success: (res) => {
-				// 		console.log(res)
-				// 	},
-				// 	fail: (res) => {
-				// 		console.log(res)
-				// 	},
-				// 	complete() {
-				// 		uni.hideLoading();
-				// 	}
-				// });
+				this.$store.dispatch("createBLEConnection", device).then((res) => {
+					uni.hideLoading()
+					console.log("connect successful");
+				}).catch(res => {
+					uni.hideLoading()
+					console.log("connect failed");
+				})
 			}
 		}
 	}
