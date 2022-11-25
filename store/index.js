@@ -190,6 +190,102 @@ const store = new Vuex.Store({
 					resolve(res)
 				});
 			});
+		},
+		stopBluetoothDevicesDiscovery(context, data = {}) {
+			return new Promise((resolve, reject) => {
+				/**
+				 * 停止搜索蓝牙设备
+				 */
+				uni.stopBluetoothDevicesDiscovery({
+					success: e => {
+						console.log('停止查找了哦哦哦哦哦')
+						resolve(true)
+					},
+					fail: e => {
+						console.log('停止搜索蓝牙设备失败，错误码：' + e.errCode);
+						if (e.errCode !== 0) {
+							uni.showToast({
+								title: InitTypes(e.errCode),
+								icon: 'none'
+							})
+						}
+					}
+				});
+			});
+		},
+		/**
+		 * 断开低功耗蓝牙
+		 */
+		closeBLEConnection(context, data = {}) {
+			return new Promise((resolve, reject) => {
+				uni.closeBLEConnection({
+					// 这里的 deviceId 需要已经通过 createBLEConnection 与对应设备建立链接
+					deviceId: context.state.deviceObj.deviceId,
+					success: res => {
+						console.log(res);
+						console.log('断开蓝牙成功:' + res.errMsg);
+						context.commit('saveIsConnect', "false")
+						context.commit("saveMyDevice", {})
+						resolve(res)
+					},
+					fail: e => {
+						console.log('连接低功耗蓝牙失败，错误码：' + e.errCode);
+						if (e.errCode !== 0) {
+							uni.showToast({
+								title: InitTypes(e.errCode),
+								icon: 'none'
+							})
+						}
+						reject(e)
+					}
+				});
+			});
+		},
+		/**
+		 * 订阅操作成功后需要设备主动更新特征值的 value，才会触发 uni.onBLECharacteristicValueChange 回调。
+		 */
+		notifyBLECharacteristicValueChange(context, data = {}) {
+			return new Promise((resolve, reject) => {
+				console.log(context.state.deviceObj.deviceId);
+				uni.notifyBLECharacteristicValueChange({
+					state: true, // 启用 notify 功能
+					// 这里的 deviceId 需要已经通过 createBLEConnection 与对应设备建立链接
+					deviceId: context.state.deviceObj.deviceId, //deviceId,
+					// 这里的 serviceId 需要在 getBLEDeviceServices 接口中获取
+					serviceId: '00000001-0000-1000-8000-00805F9B34FB', //serviceId,
+					// 这里的 characteristicId 需要在 getBLEDeviceCharacteristics 接口中获取
+					characteristicId: '00000003-0000-1000-8000-00805f9b34fb', //characteristicId,
+					success(res) {
+						uni.onBLECharacteristicValueChange(res => {
+							resolve(res)
+						});
+					}
+				});
+			});
+		},
+		writeBLECharacteristicValue(context, data = {}) {
+			return new Promise((resolve, reject) => {
+				uni.writeBLECharacteristicValue({
+					// 这里的 deviceId 需要在 getBluetoothDevices 或 onBluetoothDeviceFound 接口中获取
+					deviceId: context.state.deviceObj.deviceId,
+					// 这里的 serviceId 需要在 getBLEDeviceServices 接口中获取
+					serviceId: '00000001-0000-1000-8000-00805F9B34FB', //serviceId,
+					// 这里的 characteristicId 需要在 getBLEDeviceCharacteristics 接口中获取
+					characteristicId: '00000002-0000-1000-8000-00805f9b34fb', //characteristicId,
+					// 这里的value是ArrayBuffer类型
+					value: data,
+					success(res) {
+						resolve(res)
+					},
+					fail(res) {
+						reject(res)
+						uni.showToast({
+							title: '设置失败',
+							icon: 'none'
+						})
+					}
+				})
+			});
 		}
 	}
 })

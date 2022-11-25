@@ -102,16 +102,9 @@
 					});
 				})
 			},
-			stopBlueDiscover() {
-				uni.stopBluetoothDevicesDiscovery({
-					success: (res) => {
-						console.log(res)
-					}
-				})
-			},
 			onDevicesClickItem(device) {
 				console.log(device)
-				this.stopBlueDiscover();
+				this.$store.dispatch("stopBluetoothDevicesDiscovery");
 				uni.showLoading({
 					title: '正在连接...',
 					mask: false
