@@ -104,6 +104,7 @@
 			},
 			onDevicesClickItem(device) {
 				console.log(device)
+				let that = this;
 				this.$store.dispatch("stopBluetoothDevicesDiscovery");
 				uni.showLoading({
 					title: '正在连接...',
@@ -112,6 +113,12 @@
 				this.$store.dispatch("createBLEConnection", device).then((res) => {
 					uni.hideLoading()
 					console.log("connect successful");
+					that.$store.dispatch("notifyBLECharacteristicValueChange").then((res) => {
+						console.log("notify success")
+					}).catch((res) => {
+						console.log("notify failed:" + JSON.stringify(res))
+						that.$store.dispatch("closeBLEConnection")
+					})
 				}).catch(res => {
 					uni.hideLoading()
 					console.log("connect failed");

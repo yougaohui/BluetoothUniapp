@@ -15,7 +15,7 @@ const store = new Vuex.Store({
 		currentRole: {},
 		blueState: false, //当前蓝牙状态，开启，关闭
 		deviceObj: {
-			name: ''
+			
 		}, //已连接的蓝牙设备
 		findDeviceChange: 0,
 		discoveryBlueState: false, //是否在蓝牙搜索状态
@@ -160,6 +160,7 @@ const store = new Vuex.Store({
 					success: res => {
 						console.log(res);
 						console.log('连接蓝牙成功:' + res.errMsg, data);
+						context.commit("saveMyDevice", data)
 						context.dispatch("onBLEConnectionStateChange")
 						context.commit("saveIsConnect", "true")
 						resolve(res)
@@ -252,13 +253,16 @@ const store = new Vuex.Store({
 					// 这里的 deviceId 需要已经通过 createBLEConnection 与对应设备建立链接
 					deviceId: context.state.deviceObj.deviceId, //deviceId,
 					// 这里的 serviceId 需要在 getBLEDeviceServices 接口中获取
-					serviceId: '00000001-0000-1000-8000-00805F9B34FB', //serviceId,
+					serviceId: '6e400001-b5a3-f393-e0a9-e50e24dcca9d', //serviceId,
 					// 这里的 characteristicId 需要在 getBLEDeviceCharacteristics 接口中获取
-					characteristicId: '00000003-0000-1000-8000-00805f9b34fb', //characteristicId,
+					characteristicId: '6e400003-b5a3-f393-e0a9-e50e24dcca9d', //characteristicId,
 					success(res) {
 						uni.onBLECharacteristicValueChange(res => {
 							resolve(res)
 						});
+					},
+					fail(res) {
+						reject(res)
 					}
 				});
 			});
@@ -269,9 +273,9 @@ const store = new Vuex.Store({
 					// 这里的 deviceId 需要在 getBluetoothDevices 或 onBluetoothDeviceFound 接口中获取
 					deviceId: context.state.deviceObj.deviceId,
 					// 这里的 serviceId 需要在 getBLEDeviceServices 接口中获取
-					serviceId: '00000001-0000-1000-8000-00805F9B34FB', //serviceId,
+					serviceId: '6e400001-b5a3-f393-e0a9-e50e24dcca9d', //serviceId,
 					// 这里的 characteristicId 需要在 getBLEDeviceCharacteristics 接口中获取
-					characteristicId: '00000002-0000-1000-8000-00805f9b34fb', //characteristicId,
+					characteristicId: '6e400002-b5a3-f393-e0a9-e50e24dcca9d', //characteristicId,
 					// 这里的value是ArrayBuffer类型
 					value: data,
 					success(res) {
