@@ -113,12 +113,17 @@
 				this.$store.dispatch("createBLEConnection", device).then((res) => {
 					uni.hideLoading()
 					console.log("connect successful");
-					that.$store.dispatch("notifyBLECharacteristicValueChange").then((res) => {
-						console.log("notify success")
-					}).catch((res) => {
-						console.log("notify failed:" + JSON.stringify(res))
-						that.$store.dispatch("closeBLEConnection")
-					})
+					setTimeout(() => {
+						that.$store.dispatch("notifyBLECharacteristicValueChange").then((res) => {
+							console.log("notify success")
+							uni.onBLECharacteristicValueChange(res => {
+								console.log("listen change")
+							});
+						}).catch((res) => {
+							console.log("notify failed:" + JSON.stringify(res))
+							that.$store.dispatch("closeBLEConnection")
+						})
+					}, 3000)
 				}).catch(res => {
 					uni.hideLoading()
 					console.log("connect failed");

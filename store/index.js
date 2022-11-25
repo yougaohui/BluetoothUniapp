@@ -257,7 +257,9 @@ const store = new Vuex.Store({
 					// 这里的 characteristicId 需要在 getBLEDeviceCharacteristics 接口中获取
 					characteristicId: '6e400003-b5a3-f393-e0a9-e50e24dcca9d', //characteristicId,
 					success(res) {
+						console.log("notify success")
 						uni.onBLECharacteristicValueChange(res => {
+							console.log("listen change")
 							resolve(res)
 						});
 					},
